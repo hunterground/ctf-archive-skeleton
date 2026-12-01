@@ -1,0 +1,5 @@
+# Registry of upstream repositories and archives.
+# Copy items from templates/archive.yaml into repositories.
+# A registry entry is not permission to redistribute its contents.
+schema_version: "1.0"
+repositories: []

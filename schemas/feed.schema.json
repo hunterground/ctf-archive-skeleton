@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hunterground.io/ctf-archive/schemas/feed.schema.json",
+  "title": "Public competition feed",
+  "description": "One archive's public feed. The archive's GitHub Action pushes this into the tracker's sources/ directory; the tracker does not read this file directly.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "country", "events"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "years"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "organizer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "years": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[0-9]{4}$"
+          },
+          "additionalProperties": { "$ref": "#/$defs/edition" }
+        }
+      }
+    },
+    "edition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "refs"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "description": "Archive path used to build a repository link. The tracker does not display this text.",
+          "pattern": "^competitions/[a-z0-9]+(?:-[a-z0-9]+)*/[0-9]{4}$"
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "True when the edition directory contains at least one challenge.yaml."
+        },
+        "status": {
+          "enum": ["planned", "ongoing", "completed", "cancelled", "unknown"]
+        },
+        "date_start": {
+          "type": "string",
+          "format": "date"
+        },
+        "date_end": {
+          "type": "string",
+          "format": "date"
+        },
+        "participant_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "challenge_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of challenge.yaml files actually archived in this edition's tree (sum of category_counts)."
+        },
+        "category_counts": {
+          "type": "object",
+          "description": "Tree-derived count of archived challenges per category, e.g. { \"web\": 5, \"pwn\": 3 }.",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ref" }
+        },
+        "writeups": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/writeup" }
+        },
+        "winners": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "type": {
+          "enum": [
+            "official_website",
+            "organizer_announcement",
+            "official_repository",
+            "third_party_archive",
+            "other"
+          ]
+        }
+      }
+    },
+    "writeup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hunterground.io/ctf-archive/schemas/index.schema.json",
+  "title": "Archive navigation index",
+  "description": "Generated, navigation-only summary of the archive tree. Every entity carries its filesystem path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "competitions"],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "competitions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/competition" }
+    }
+  },
+  "$defs": {
+    "competition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "path", "editions"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "editions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/edition" }
+        }
+      }
+    },
+    "edition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["year", "name", "path", "divisions", "rounds"],
+      "properties": {
+        "year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+        "name": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 },
+        "divisions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/division" }
+        },
+        "rounds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/round" }
+        }
+      }
+    },
+    "division": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "division_id", "path", "challenges"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "division_id": {
+          "anyOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        },
+        "path": { "type": "string", "minLength": 1 },
+        "challenges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/challenge" }
+        }
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "slug", "category", "path"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "slug": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
+        "path": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
