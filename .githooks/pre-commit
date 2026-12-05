@@ -1,0 +1,25 @@
+#!/bin/sh
+# Regenerate the machine-readable index and feed, then stage them so they ship
+# in the same commit as the metadata that produced them.
+#
+# This replaces the old GitHub Action that regenerated index/index.json and
+# index/feed.json with a post-push bot commit.
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+# Only regenerate when an index input actually changed. The index and feed are
+# derived solely from competitions/ plus the generator and its schemas.
+changed=$(git diff --cached --name-only -- \
+    competitions/ \
+    tools/index.py \
+    schemas/index.schema.json \
+    schemas/feed.schema.json \
+    2>/dev/null || true)
+if [ -z "$changed" ]; then
+    exit 0
+fi
+
+python3 tools/index.py
+
+git add index/index.json index/feed.json

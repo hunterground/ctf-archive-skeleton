@@ -15,7 +15,12 @@ python3 tools/index.py --check   # exit non-zero if either file is stale
 
 Output is deterministic (entities sorted by stable identifiers, no timestamp), so a rerun over unchanged metadata produces no diff. Do not hand-edit `index/index.json` or `index/feed.json`; both are reproducible from `competitions/`.
 
-A GitHub Action (`.github/workflows/index.yml`) regenerates and commits both files when `competitions/` changes.
+Both files are regenerated locally by the git hooks in `.githooks/`:
+
+- A `pre-commit` hook runs `tools/index.py` and stages both files whenever `competitions/`, `tools/index.py`, or the index/feed schemas change. There is no post-push bot commit.
+- A `pre-push` hook runs `tools/index.py --check` and blocks the push if either file is stale.
+
+Enable the hooks once per clone with `git config core.hooksPath .githooks` (see `CONTRIBUTING.md`). There is no CI job that regenerates or validates the index; the only GitHub Action (`.github/workflows/sync-tracker.yml`) pushes `index/feed.json` to the tracker.
 
 ## Public feed
 

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Block a push if the committed index and feed are stale relative to the
+# current competition metadata.
+#
+# This is the safety net that catches a stale index/feed regardless of which
+# branch is pushed. The pre-commit hook regenerates the files on metadata
+# changes, so by the time you push they should already be fresh; if they are
+# not (for example a commit bypassed the hook), this fails loudly.
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+python3 tools/index.py --check

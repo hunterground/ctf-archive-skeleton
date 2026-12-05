@@ -301,7 +301,7 @@ If two names may refer to the same event, do not merge them without evidence.
 Whenever canonical competition or edition metadata changes:
 
 1. Update the relevant YAML records.
-2. Regenerate the indexes under `index/` with `python3 tools/index.py`, including source indexes when sources changed. Use `python3 tools/index.py --check` to verify the committed index and feed match the metadata.
+2. Regenerate the indexes under `index/` with `python3 tools/index.py`, including source indexes when sources changed. The git hooks in `.githooks/` do this automatically: `pre-commit` regenerates and stages `index/index.json` and `index/feed.json` on metadata changes, and `pre-push` verifies they are current with `python3 tools/index.py --check` before any push. Enable them once per clone with `git config core.hooksPath .githooks`.
 3. Check that all referenced source IDs exist.
 4. Check that all edition records point to a valid competition ID.
 5. Check that index entries match canonical YAML metadata.

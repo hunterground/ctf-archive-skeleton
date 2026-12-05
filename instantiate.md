@@ -88,7 +88,13 @@ python3 tools/index.py
 
 ## 6. Commit and push to GitHub
 
+The git hooks in `.githooks/` keep `index/index.json` and `index/feed.json` in sync with the
+metadata: `pre-commit` regenerates and stages them on metadata changes, and `pre-push` verifies
+they are current. Enable them once, then commit and push:
+
 ```bash
+git config core.hooksPath .githooks
+
 git add -A
 git commit -m "chore: instantiate {{SHORT_NAME}} archive"
 git branch -M main
@@ -106,7 +112,8 @@ secrets (`Settings -> Secrets and variables -> Actions`):
 - `TRACKER_INSTALLATION_ID`
 
 These come from a GitHub App installed on the tracker repo with `Contents` read/write. The
-workflow pushes the feed to `sources/{{COUNTRY_CODE}}.json` in the tracker and never touches
+`.github/workflows/sync-tracker.yml` workflow pushes the feed to `sources/{{COUNTRY_CODE}}.json`
+in the tracker whenever `index/feed.json` changes on the default branch, and never touches
 other tracker files. If you do not set these secrets, the push step is skipped/errors; the
 archive itself still works without them.
 

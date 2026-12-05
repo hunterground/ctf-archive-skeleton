@@ -11,6 +11,8 @@ python3 tools/index.py           # write index/index.json and index/feed.json
 python3 tools/index.py --check   # exit non-zero if either file is stale
 ```
 
+The index and feed are regenerated automatically by the git hooks in `.githooks/` (`pre-commit` regenerates and stages them on metadata changes; `pre-push` verifies they are current before any push). Enable the hooks once per clone with `git config core.hooksPath .githooks`. There is no CI job that regenerates or validates them; the only GitHub Action (`.github/workflows/sync-tracker.yml`) pushes `index/feed.json` to the tracker.
+
 The feed's source id is the lowercase country code, the name is the country name, and the
 country field is the ISO code. Each edition includes `slug`, the archive path
 `competitions/<directory>/<year>`, and `archived`, which is true when that directory contains a

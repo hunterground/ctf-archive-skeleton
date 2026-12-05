@@ -3,8 +3,10 @@
     "short_name": "{{SHORT_NAME}}",
     "country_code": "{{COUNTRY_CODE}}",
     "contents": [
+        ".github/workflows/sync-tracker.yml",
+        ".githooks/pre-commit",
+        ".githooks/pre-push",
         ".gitignore",
-        ".github/workflows/index.yml",
         "AGENTS.md",
         "CONTRIBUTING.md",
         "LICENSE",

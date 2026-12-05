@@ -33,6 +33,7 @@ index/         Generated machine-readable indexes
 docs/          Project documentation
 research/      Unresolved competition leads
 tools/         Archive management utilities
+.githooks/     Git hooks that keep index/ in sync (enable with core.hooksPath)
 AGENTS.md      Instructions for AI coding agents performing archive work
 ```
 

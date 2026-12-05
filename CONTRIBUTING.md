@@ -8,6 +8,7 @@ Thank you for helping preserve {{COUNTRY_ADJECTIVE}} CTF history.
 - Read [docs/licensing-policy.md](docs/licensing-policy.md).
 - Follow [docs/naming-convention.md](docs/naming-convention.md).
 - Use the metadata templates in `templates/`.
+- Enable the git hooks so `index/index.json` and `index/feed.json` stay in sync with the metadata you commit: `git config core.hooksPath .githooks`. The `pre-commit` hook regenerates and stages both files on metadata changes; the `pre-push` hook blocks a push if they are stale.
 - If using an AI coding agent, follow the repository instructions in `AGENTS.md`.
 
 ## Adding a competition

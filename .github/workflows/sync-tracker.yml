@@ -1,0 +1,66 @@
+name: Sync feed to tracker
+
+on:
+  push:
+    branches:
+      - "{{BRANCH}}"
+    paths:
+      - "index/feed.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate app installation token for tracker
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.TRACKER_APP_ID }}
+          private-key: ${{ secrets.TRACKER_APP_PEM }}
+          installation-id: ${{ secrets.TRACKER_INSTALLATION_ID }}
+
+      - name: Push feed to tracker repo (sources/{{COUNTRY_CODE}}.json)
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TRACKER_REPO: "{{TRACKER_REPO}}"
+          TRACKER_BRANCH: "{{TRACKER_BRANCH}}"
+          SOURCE_ID: "{{COUNTRY_CODE}}"
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          rm -rf /tmp/ctf-tracker
+          git clone --depth 1 --branch "${TRACKER_BRANCH}" \
+            "https://x-access-token:${GH_TOKEN}@github.com/${TRACKER_REPO}.git" \
+            /tmp/ctf-tracker
+          cp index/feed.json "/tmp/ctf-tracker/sources/${SOURCE_ID}.json"
+
+          cd /tmp/ctf-tracker
+          if git diff --quiet -- "sources/${SOURCE_ID}.json"; then
+            echo "feed unchanged; skipping push"
+            exit 0
+          fi
+
+          git add "sources/${SOURCE_ID}.json"
+          git commit -m "chore: sync ${SOURCE_ID} feed from ${GITHUB_REPOSITORY}"
+
+          # Retry the push with fetch+rebase to survive concurrent tracker commits.
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin "${TRACKER_BRANCH}"; then
+              if git push origin "${TRACKER_BRANCH}"; then
+                echo "pushed successfully"
+                exit 0
+              fi
+            fi
+            echo "push attempt ${attempt} failed; retrying..."
+            sleep 5
+          done
+          echo "failed to push after 3 attempts"
+          exit 1
