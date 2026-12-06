@@ -15,15 +15,27 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p index
+          gh api --method GET \
+            -H "Accept: application/vnd.github.raw" \
+            "/repos/${GITHUB_REPOSITORY}/contents/index/feed.json" \
+            -f "ref=${GITHUB_SHA}" \
+            > index/feed.json
 
       - name: Generate app installation token for tracker
         id: app-token
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.TRACKER_APP_ID }}
+          client-id: ${{ secrets.TRACKER_APP_ID }}
           private-key: ${{ secrets.TRACKER_APP_PEM }}
-          installation-id: ${{ secrets.TRACKER_INSTALLATION_ID }}
+          owner: "{{TRACKER_OWNER}}"
+          repositories: "{{TRACKER_REPOSITORY}}"
+          permission-contents: write
 
       - name: Push feed to tracker repo (sources/{{COUNTRY_CODE}}.json)
         env:

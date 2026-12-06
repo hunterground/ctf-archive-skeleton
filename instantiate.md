@@ -15,6 +15,8 @@ Decide these up front and keep them consistent everywhere.
 | `{{COUNTRY_CODE}}` | ISO 3166-1 alpha-2 code (lowercase) | `my` |
 | `{{SHORT_NAME}}` | Short repository name | `ctf-archive-my` |
 | `{{BRANCH}}` | Default / deploy branch of this repo | `main` |
+| `{{TRACKER_OWNER}}` | Owner of the Public CTF Tracker repository | `hunterground` |
+| `{{TRACKER_REPOSITORY}}` | Repository name of the Public CTF Tracker | `ctf-tracker` |
 | `{{TRACKER_REPO}}` | Public CTF Tracker repository (`owner/repo`) | `hunterground/ctf-tracker` |
 | `{{TRACKER_BRANCH}}` | Tracker deploy branch | `main` |
 
@@ -49,6 +51,8 @@ find . -type f \
     -e 's|{{COUNTRY_CODE}}|my|g' \
     -e 's|{{SHORT_NAME}}|ctf-archive-my|g' \
     -e 's|{{BRANCH}}|main|g' \
+    -e 's|{{TRACKER_OWNER}}|hunterground|g' \
+    -e 's|{{TRACKER_REPOSITORY}}|ctf-tracker|g' \
     -e 's|{{TRACKER_REPO}}|hunterground/ctf-tracker|g' \
     -e 's|{{TRACKER_BRANCH}}|main|g' \
     {} +
@@ -107,11 +111,10 @@ git push -u origin main
 If you want the CI workflow to push `index/feed.json` into the tracker, add these repository
 secrets (`Settings -> Secrets and variables -> Actions`):
 
-- `TRACKER_APP_ID`
-- `TRACKER_APP_PEM`
-- `TRACKER_INSTALLATION_ID`
+- `TRACKER_APP_ID` — the GitHub App's Client ID
+- `TRACKER_APP_PEM` — the GitHub App's private key
 
-These come from a GitHub App installed on the tracker repo with `Contents` read/write. The
+These come from a GitHub App installed on the tracker repo with `Contents` read/write. The workflow passes the Client ID as `client-id` and asks that app for a token scoped to `{{TRACKER_OWNER}}/{{TRACKER_REPOSITORY}}`. The
 `.github/workflows/sync-tracker.yml` workflow pushes the feed to `sources/{{COUNTRY_CODE}}.json`
 in the tracker whenever `index/feed.json` changes on the default branch, and never touches
 other tracker files. If you do not set these secrets, the push step is skipped/errors; the
