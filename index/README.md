@@ -24,7 +24,7 @@ Enable the hooks once per clone with `git config core.hooksPath .githooks` (see 
 
 ## Public feed
 
-`index/feed.json` is also written by `tools/index.py`: one public feed for this archive (`id`, `name`, `country`, `events`). It is not part of the navigation index. `schemas/feed.schema.json` describes the file.
+`index/feed.json` is also written by `tools/index.py`: one public feed for this archive (`id`, `name`, `country`, `events`). `country` is the lowercase ISO 3166-1 alpha-2 code, matching the tracker's `sources/<id>.json` convention. It is not part of the navigation index. `schemas/feed.schema.json` describes the file.
 
 The Public CTF Tracker does not read this file directly. The archive's GitHub Action pushes it into the tracker's `sources/<id>.json`, and the tracker's deploy workflow redeploys when that path changes. Each edition has a `slug` of `competitions/<directory>/<year>` and `archived`, true when a `challenge.yaml` is present. Writeups are edition references of type `writeup`. The feed omits winners, because this archive does not record them.
 
