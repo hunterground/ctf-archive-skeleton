@@ -8,7 +8,7 @@ every known token, and verifies that no token is left behind.
 
     python3 tools/instantiate.py
     python3 tools/instantiate.py --country Malaysia --adjective Malaysian \\
-        --code my --output ../ctf-archive-my
+        --code MY --output ../ctf-archive-my
 
 ``instantiate.md`` and this script are template-only files and are not copied
 into the generated archive. After copying, the script tries to generate
@@ -158,10 +158,10 @@ def check_adjective(value: str) -> tuple[str | None, str | None]:
 
 
 def check_code(value: str) -> tuple[str | None, str | None]:
-    value = value.strip().lower()
+    value = value.strip().upper()
     if not CODE_RE.match(value):
-        return None, "must be a two-letter ISO 3166-1 alpha-2 code, for example my"
-    if value not in ISO_3166_ALPHA2:
+        return None, "must be a two-letter ISO 3166-1 alpha-2 code, for example MY"
+    if value.lower() not in ISO_3166_ALPHA2:
         print(
             f"warning: {value!r} is not in the bundled ISO 3166-1 alpha-2 list; "
             "make sure it is a country code",
@@ -197,7 +197,7 @@ def check_branch(value: str) -> tuple[str | None, str | None]:
 def check_tracker_repo(value: str) -> tuple[str | None, str | None]:
     value = value.strip()
     if not TRACKER_REPO_RE.match(value):
-        return None, "must be in owner/repo form, for example hunterground/ctf-tracker"
+        return None, "must be in owner/repo form, for example hunterground/ctf-archive-tracker"
     if len(value) > 200:
         return None, "must be at most 200 characters"
     return value, None
@@ -280,12 +280,12 @@ def collect_config(args: argparse.Namespace) -> Config:
         None, check_adjective, non_interactive=non_interactive,
     )
     code = resolve(
-        args.code, "--code", "ISO 3166-1 alpha-2 code (for example my)", None,
+        args.code, "--code", "ISO 3166-1 alpha-2 code (for example MY)", None,
         check_code, non_interactive=non_interactive,
     )
     short_name = resolve(
         args.short_name, "--short-name", "Short repository name",
-        f"ctf-archive-{code}", check_short_name, non_interactive=non_interactive,
+        f"ctf-archive-{code.lower()}", check_short_name, non_interactive=non_interactive,
     )
     branch = resolve(
         args.branch, "--branch", "Default branch of the new repository", "main",
@@ -293,7 +293,7 @@ def collect_config(args: argparse.Namespace) -> Config:
     )
     tracker_repo = resolve(
         args.tracker_repo, "--tracker-repo", "Public CTF Tracker repository",
-        "hunterground/ctf-tracker", check_tracker_repo,
+        "hunterground/ctf-archive-tracker", check_tracker_repo,
         non_interactive=non_interactive,
     )
     tracker_branch = resolve(
@@ -511,13 +511,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--country", help="country display name, for example Malaysia")
     parser.add_argument("--adjective", help="country adjective, for example Malaysian")
-    parser.add_argument("--code", help="ISO 3166-1 alpha-2 code, for example my")
+    parser.add_argument("--code", help="ISO 3166-1 alpha-2 code, uppercase, for example MY")
     parser.add_argument("--short-name", help="short repository name, for example ctf-archive-my")
     parser.add_argument("--branch", help="default branch of the new repository (default: main)")
     parser.add_argument(
         "--tracker-repo",
         help="public CTF Tracker repository in owner/repo form "
-        "(default: hunterground/ctf-tracker)",
+        "(default: hunterground/ctf-archive-tracker)",
     )
     parser.add_argument(
         "--tracker-branch", help="tracker deploy branch (default: main)"

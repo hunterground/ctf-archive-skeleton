@@ -24,11 +24,13 @@ Enable the hooks once per clone with `git config core.hooksPath .githooks` (see 
 
 ## Public feed
 
-`index/feed.json` is also written by `tools/index.py`: one public feed for this archive (`id`, `name`, `country`, `events`). `country` is the lowercase ISO 3166-1 alpha-2 code, matching the tracker's `sources/<id>.json` convention. It is not part of the navigation index. `schemas/feed.schema.json` describes the file.
+`index/feed.json` is also written by `tools/index.py`: one public feed for this archive (`id`, `name`, `country`, `events`). `country` is the uppercase ISO 3166-1 alpha-2 code. `id` is that code in lowercase, and the tracker stores the file as `sources/<id>.json`. It is not part of the navigation index. `schemas/feed.schema.json` describes the file.
 
 The Public CTF Tracker does not read this file directly. The archive's GitHub Action pushes it into the tracker's `sources/<id>.json`, and the tracker's deploy workflow redeploys when that path changes. Each edition has a `slug` of `competitions/<directory>/<year>` and `archived`, true when a `challenge.yaml` is present. Writeups are edition references of type `writeup`. The feed omits winners, because this archive does not record them.
 
 Each edition also carries a tree-derived challenge count: `challenge_count` (the number of `challenge.yaml` files actually archived in the tree) and `category_counts` (`{ "web": 5, "pwn": 3 }`), the per-category spread whose sum equals `challenge_count`.
+
+Each edition may also carry `rounds`, a tree-derived list of the stages the event ran (for example qualification and final). Every entry has `id` and `name`; `type` is present when the round records one, `delivery` is present when the round records `online`, `onsite`, or `hybrid`, and `challenge_count` is the number of archived `challenge.yaml` files under that round. Entries are ordered by each round's `sequence`. For editions with divisions, each entry also carries `division_id`, and the same round may appear once per division.
 
 ## Schema
 

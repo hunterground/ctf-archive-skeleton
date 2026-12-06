@@ -37,14 +37,16 @@ jobs:
           repositories: "{{TRACKER_REPOSITORY}}"
           permission-contents: write
 
-      - name: Push feed to tracker repo (sources/{{COUNTRY_CODE}}.json)
+      - name: Push feed to tracker repo
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           TRACKER_REPO: "{{TRACKER_REPO}}"
           TRACKER_BRANCH: "{{TRACKER_BRANCH}}"
-          SOURCE_ID: "{{COUNTRY_CODE}}"
+          COUNTRY_CODE: "{{COUNTRY_CODE}}"
         run: |
           set -euo pipefail
+          # sources/<id>.json uses the lowercase code. Feed country stays uppercase.
+          source_id=$(printf '%s' "$COUNTRY_CODE" | tr '[:upper:]' '[:lower:]')
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -52,16 +54,16 @@ jobs:
           git clone --depth 1 --branch "${TRACKER_BRANCH}" \
             "https://x-access-token:${GH_TOKEN}@github.com/${TRACKER_REPO}.git" \
             /tmp/ctf-tracker
-          cp index/feed.json "/tmp/ctf-tracker/sources/${SOURCE_ID}.json"
+          cp index/feed.json "/tmp/ctf-tracker/sources/${source_id}.json"
 
           cd /tmp/ctf-tracker
-          if git diff --quiet -- "sources/${SOURCE_ID}.json"; then
+          if git diff --quiet -- "sources/${source_id}.json"; then
             echo "feed unchanged; skipping push"
             exit 0
           fi
 
-          git add "sources/${SOURCE_ID}.json"
-          git commit -m "chore: sync ${SOURCE_ID} feed from ${GITHUB_REPOSITORY}"
+          git add "sources/${source_id}.json"
+          git commit -m "chore: sync ${source_id} feed from ${GITHUB_REPOSITORY}"
 
           # Retry the push with fetch+rebase to survive concurrent tracker commits.
           for attempt in 1 2 3; do

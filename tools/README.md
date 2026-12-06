@@ -14,13 +14,14 @@ python3 tools/index.py --check   # exit non-zero if either file is stale
 The index and feed are regenerated automatically by the git hooks in `.githooks/` (`pre-commit` regenerates and stages them on metadata changes; `pre-push` verifies they are current before any push). Enable the hooks once per clone with `git config core.hooksPath .githooks`. There is no CI job that regenerates or validates them; the only GitHub Action (`.github/workflows/sync-tracker.yml`) pushes `index/feed.json` to the tracker.
 
 The feed's source id is the lowercase country code, the name is the country name, and the
-country field is the same lowercase ISO code. Each edition includes `slug`, the archive path
+country field is the uppercase ISO code. Each edition includes `slug`, the archive path
 `competitions/<directory>/<year>`, and `archived`, which is true when that directory contains a
 `challenge.yaml`. Edition references of type `writeup` are stored on that edition as `writeups`
 and are left out of `refs`. The feed does not include winners. Each edition also carries a
 tree-derived challenge count: `challenge_count` (the number of `challenge.yaml` files actually
 archived in the tree) and `category_counts` (`{ "web": 5, "pwn": 3 }`), the per-category spread
-whose sum equals `challenge_count`.
+whose sum equals `challenge_count`. Each edition may also carry `rounds`; a round includes
+`delivery` when `round.yaml` records `online`, `onsite`, or `hybrid`.
 
 ## Fetch challenges
 

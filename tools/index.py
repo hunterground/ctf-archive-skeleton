@@ -34,6 +34,8 @@ SCHEMA_VERSION = "1.0"
 
 YEAR_MIN, YEAR_MAX = 1900, 2100
 
+# Feed id and sources/<id>.json use the lowercase ISO code. competition.yaml
+# country and feed country stay the uppercase code, which the tracker uses for flags.
 SOURCE_ID      = "{{COUNTRY_CODE}}".lower()
 SOURCE_NAME    = "{{COUNTRY}}"
 SOURCE_COUNTRY = "{{COUNTRY_CODE}}"
@@ -305,6 +307,85 @@ def category_counts(edition_dir: Path) -> tuple[dict, int]:
     return dict(sorted(counts.items())), total
 
 
+def edition_rounds(edition_dir: Path) -> list[dict]:
+    """Collect the edition's rounds from its round tree.
+
+    Mirrors category_counts(): walks both the undivided rounds/ tree and the
+    rounds/ tree under each real division. Each entry carries id, name, type
+    (when round.yaml states one), delivery when it is online, onsite, or hybrid,
+    the number of archived challenge.yaml files under that round, and a
+    division_id only for divided editions. Entries are ordered by each round's
+    sequence, falling back to a known stage rank (and finally the round directory
+    name) when round.yaml is absent, so stage order stays stable even for rounds
+    without a sequence.
+    """
+    # Rank for common stage ids so qualification sorts before final even when
+    # no sequence is recorded for the round.
+    STAGE_RANK = {
+        "warmup": 1,
+        "preliminary": 2,
+        "qualification": 3,
+        "semifinal": 4,
+        "final": 5,
+        "practice": 6,
+        "other": 7,
+        "main": 7,
+    }
+    rounds: list[dict] = []
+
+    def add_round(round_dir: Path, division_id: str | None) -> None:
+        round_yaml = load_yaml(round_dir / "round.yaml")
+        round_id   = string((round_yaml or {}).get("id") or round_dir.name)
+        round_name = string((round_yaml or {}).get("name") or round_id)
+        round_type = text((round_yaml or {}).get("type")) if round_yaml else None
+        delivery   = text((round_yaml or {}).get("delivery")) if round_yaml else None
+        sequence   = whole_number((round_yaml or {}).get("sequence")) if round_yaml else None
+        rank       = STAGE_RANK.get(round_type or round_id, 99)
+
+        count = sum(
+            1
+            for category_dir in round_dir.iterdir()
+            if category_dir.is_dir()
+            for slug_dir in category_dir.iterdir()
+            if slug_dir.is_dir() and (slug_dir / "challenge.yaml").is_file()
+        )
+
+        entry: dict = {"id": round_id, "name": round_name}
+        if round_type is not None:
+            entry["type"] = round_type
+        if delivery in ("online", "onsite", "hybrid"):
+            entry["delivery"] = delivery
+        if count:
+            entry["challenge_count"] = count
+        if division_id is not None:
+            entry["division_id"] = division_id
+        # Keep sortable keys as a tuple: sequence first, then stage rank, then
+        # division id, then the round id for determinism.
+        rounds.append((sequence, rank, division_id or "", round_id, entry))
+
+    rounds_root = edition_dir / "rounds"
+    if rounds_root.is_dir():
+        for round_dir in sorted(rounds_root.iterdir(), key=lambda p: p.name):
+            if round_dir.is_dir():
+                add_round(round_dir, None)
+
+    divisions_dir = edition_dir / "divisions"
+    if divisions_dir.is_dir():
+        for div_dir in sorted(divisions_dir.iterdir(), key=lambda p: p.name):
+            if not div_dir.is_dir():
+                continue
+            div_yaml = load_yaml(div_dir / "division.yaml")
+            div_id   = string((div_yaml or {}).get("id") or div_dir.name)
+            div_rounds = div_dir / "rounds"
+            if div_rounds.is_dir():
+                for round_dir in sorted(div_rounds.iterdir(), key=lambda p: p.name):
+                    if round_dir.is_dir():
+                        add_round(round_dir, div_id)
+
+    rounds.sort(key=lambda item: (item[0] is None, item[0], item[1], item[2], item[3]))
+    return [item[4] for item in rounds]
+
+
 def reference(item: dict) -> dict | None:
     kind = text(item.get("type"))
     if kind is None:
@@ -385,6 +466,10 @@ def build_feed_edition(edition_dir: Path, year: int, competition_dir: str) -> tu
         edition["category_counts"] = counts
     if archived_total:
         edition["challenge_count"] = archived_total
+
+    rounds = edition_rounds(edition_dir)
+    if rounds:
+        edition["rounds"] = rounds
 
     refs, writeups = split_references(edition_yaml.get("references"))
     edition["refs"] = refs

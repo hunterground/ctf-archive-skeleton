@@ -12,17 +12,19 @@ Decide these up front and keep them consistent everywhere.
 |---|---|---|
 | `{{COUNTRY}}` | Country display name | `Malaysia` |
 | `{{COUNTRY_ADJECTIVE}}` | Adjective form of the country | `Malaysian` |
-| `{{COUNTRY_CODE}}` | ISO 3166-1 alpha-2 code (lowercase) | `my` |
+| `{{COUNTRY_CODE}}` | ISO 3166-1 alpha-2 code (uppercase) | `MY` |
 | `{{SHORT_NAME}}` | Short repository name | `ctf-archive-my` |
 | `{{BRANCH}}` | Default / deploy branch of this repo | `main` |
 | `{{TRACKER_OWNER}}` | Owner of the Public CTF Tracker repository | `hunterground` |
-| `{{TRACKER_REPOSITORY}}` | Repository name of the Public CTF Tracker | `ctf-tracker` |
-| `{{TRACKER_REPO}}` | Public CTF Tracker repository (`owner/repo`) | `hunterground/ctf-tracker` |
+| `{{TRACKER_REPOSITORY}}` | Repository name of the Public CTF Tracker | `ctf-archive-tracker` |
+| `{{TRACKER_REPO}}` | Public CTF Tracker repository (`owner/repo`) | `hunterground/ctf-archive-tracker` |
 | `{{TRACKER_BRANCH}}` | Tracker deploy branch | `main` |
 
-> `{{COUNTRY_CODE}}` must match the ISO alpha-2 code. It is used as the archive's feed id
-> pushed to the tracker and as the `const` enforced by `schemas/competition.schema.json`.
-> Keep it lowercase.
+> `{{COUNTRY_CODE}}` is the uppercase ISO alpha-2 code. `schemas/competition.schema.json` pins
+> `country` to it, and `index/feed.json` stores the same uppercase value in `country`. The tracker
+> draws a flag only for an uppercase code. The feed `id` and the tracker file `sources/<id>.json`
+> are that code in lowercase (`my` for `MY`). `tools/index.py` and `sync-tracker.yml` lowercase it;
+> do not substitute a lowercase code into `{{COUNTRY_CODE}}`.
 
 ## 2. Copy the skeleton to the new repository
 
@@ -48,12 +50,12 @@ find . -type f \
   -exec sed -i '' \
     -e 's|{{COUNTRY}}|Malaysia|g' \
     -e 's|{{COUNTRY_ADJECTIVE}}|Malaysian|g' \
-    -e 's|{{COUNTRY_CODE}}|my|g' \
+    -e 's|{{COUNTRY_CODE}}|MY|g' \
     -e 's|{{SHORT_NAME}}|ctf-archive-my|g' \
     -e 's|{{BRANCH}}|main|g' \
     -e 's|{{TRACKER_OWNER}}|hunterground|g' \
-    -e 's|{{TRACKER_REPOSITORY}}|ctf-tracker|g' \
-    -e 's|{{TRACKER_REPO}}|hunterground/ctf-tracker|g' \
+    -e 's|{{TRACKER_REPOSITORY}}|ctf-archive-tracker|g' \
+    -e 's|{{TRACKER_REPO}}|hunterground/ctf-archive-tracker|g' \
     -e 's|{{TRACKER_BRANCH}}|main|g' \
     {} +
 ```
@@ -115,7 +117,7 @@ secrets (`Settings -> Secrets and variables -> Actions`):
 - `TRACKER_APP_PEM` — the GitHub App's private key
 
 These come from a GitHub App installed on the tracker repo with `Contents` read/write. The workflow passes the Client ID as `client-id` and asks that app for a token scoped to `{{TRACKER_OWNER}}/{{TRACKER_REPOSITORY}}`. The
-`.github/workflows/sync-tracker.yml` workflow pushes the feed to `sources/{{COUNTRY_CODE}}.json`
+`.github/workflows/sync-tracker.yml` workflow lowercases `{{COUNTRY_CODE}}` and pushes the feed to `sources/<id>.json`
 in the tracker whenever `index/feed.json` changes on the default branch, and never touches
 other tracker files. If you do not set these secrets, the push step is skipped/errors; the
 archive itself still works without them.
