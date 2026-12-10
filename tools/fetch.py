@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Search and download challenges from a HunterGround public CTF archive.
+Search and download challenges from a ctf-vault archive.
 
-The archive argument is a two-letter country code or ctf-archive-<code>.
-Files are read from https://github.com/hunterground/ctf-archive-<code>.
+The archive argument is an archive code or repository name.
+Files are read from https://github.com/ctf-vault/<repo>.
 Upstream URLs recorded in challenge provenance are not used.
 """
 
@@ -25,8 +25,8 @@ import sys
 
 
 USER_AGENT = "hg-ctf-archive-fetch"
-CODE_RE = re.compile(r"^[A-Za-z]{2}$")
-NAME_RE = re.compile(r"^ctf-archive-([a-z]{2})$")
+ARCHIVE_OWNER = "ctf-vault"
+SOURCES_PATH = Path(__file__).resolve().parent / "archive-sources.json"
 YEAR_RE = re.compile(r"^[0-9]{4}$")
 LFS_POINTER_RE = re.compile(
     rb"\Aversion https://git-lfs\.github\.com/spec/v1\n"
@@ -34,8 +34,8 @@ LFS_POINTER_RE = re.compile(
     rb"size ([0-9]+)\n\Z"
 )
 USAGE = (
-    "--archive must be a two-letter country code (for example ID) "
-    "or ctf-archive-<code> (for example ctf-archive-id)"
+    "--archive must be an archive code (for example ID or global) "
+    "or a repository name (for example id-indonesia)"
 )
 
 
@@ -89,17 +89,45 @@ class Challenge:
     directory: str
 
 
+def repository_name(entry: dict) -> str:
+    """Return ctf-vault repository name for one archive-sources entry."""
+    slug = re.sub(r"[^a-z0-9]+", "-", str(entry["name"]).lower()).strip("-")
+    source_id = str(entry["id"])
+    if slug == source_id:
+        return source_id
+    return f"{source_id}-{slug}"
+
+
+def load_archive_sources() -> list[dict]:
+    """Read the official archive list next to this script."""
+    try:
+        data = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise UsageError(f"could not read {SOURCES_PATH.name}") from error
+    if not isinstance(data, list):
+        raise UsageError(f"{SOURCES_PATH.name} must be a list")
+    return data
+
+
 def resolve_archive(value: str) -> Archive:
-    """Map a country code or repository name to hunterground/ctf-archive-<code>."""
-    if CODE_RE.fullmatch(value or ""):
-        code = value.lower()
-    else:
-        match = NAME_RE.fullmatch(value or "")
-        if match is None:
-            raise UsageError(USAGE)
-        code = match.group(1)
-    name = f"ctf-archive-{code}"
-    return Archive(code=code, name=name, owner="hunterground", repo=name)
+    """Map an archive code or repository name to ctf-vault/<repo>."""
+    text = (value or "").strip()
+    by_id: dict[str, dict] = {}
+    by_repo: dict[str, dict] = {}
+    for entry in load_archive_sources():
+        if not isinstance(entry, dict):
+            continue
+        source_id = entry.get("id")
+        name = entry.get("name")
+        if not isinstance(source_id, str) or not isinstance(name, str):
+            continue
+        by_id[source_id] = entry
+        by_repo[repository_name(entry)] = entry
+    entry = by_id.get(text.lower()) or by_repo.get(text)
+    if entry is None:
+        raise UsageError(USAGE)
+    repo = repository_name(entry)
+    return Archive(code=entry["id"], name=repo, owner=ARCHIVE_OWNER, repo=repo)
 
 
 def parse_challenge_path(path: str) -> dict | None:
@@ -669,14 +697,14 @@ def command_download_competition(args, client: GitHubClient, archive: Archive) -
 
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--archive", required=True, help="country code or ctf-archive-<code>")
+    common.add_argument("--archive", required=True, help="archive code or repository name; ID and id-indonesia both mean ctf-vault/id-indonesia")
     common.add_argument("--archive-ref", help="branch, tag, or commit; default is the default branch")
-    common.add_argument("--dest", help="staging directory; default is ./downloads/ctf-archive-<code>")
+    common.add_argument("--dest", help="staging directory; default is ./downloads/<repo>")
     common.add_argument("--force", action="store_true", help="replace files already in the staging directory")
 
     parser = argparse.ArgumentParser(
         prog="fetch.py",
-        description="Search and download challenges stored in a HunterGround country archive.",
+        description="Search and download challenges stored in a ctf-vault archive.",
     )
     commands = parser.add_subparsers(dest="command", required=True)
 

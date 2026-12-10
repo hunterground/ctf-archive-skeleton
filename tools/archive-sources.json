@@ -1,0 +1,312 @@
+[
+  {
+    "id": "global",
+    "name": "Global",
+    "region": "Global"
+  },
+  {
+    "id": "dz",
+    "name": "Algeria",
+    "region": "Africa"
+  },
+  {
+    "id": "eg",
+    "name": "Egypt",
+    "region": "Africa"
+  },
+  {
+    "id": "ke",
+    "name": "Kenya",
+    "region": "Africa"
+  },
+  {
+    "id": "ma",
+    "name": "Morocco",
+    "region": "Africa"
+  },
+  {
+    "id": "tz",
+    "name": "Tanzania",
+    "region": "Africa"
+  },
+  {
+    "id": "tn",
+    "name": "Tunisia",
+    "region": "Africa"
+  },
+  {
+    "id": "ar",
+    "name": "Argentina",
+    "region": "Americas"
+  },
+  {
+    "id": "br",
+    "name": "Brazil",
+    "region": "Americas"
+  },
+  {
+    "id": "ca",
+    "name": "Canada",
+    "region": "Americas"
+  },
+  {
+    "id": "ec",
+    "name": "Ecuador",
+    "region": "Americas"
+  },
+  {
+    "id": "pr",
+    "name": "Puerto Rico",
+    "region": "Americas"
+  },
+  {
+    "id": "us",
+    "name": "United States",
+    "region": "Americas"
+  },
+  {
+    "id": "az",
+    "name": "Azerbaijan",
+    "region": "Asia"
+  },
+  {
+    "id": "bd",
+    "name": "Bangladesh",
+    "region": "Asia"
+  },
+  {
+    "id": "cn",
+    "name": "China",
+    "region": "Asia"
+  },
+  {
+    "id": "hk",
+    "name": "Hong Kong",
+    "region": "Asia"
+  },
+  {
+    "id": "in",
+    "name": "India",
+    "region": "Asia"
+  },
+  {
+    "id": "id",
+    "name": "Indonesia",
+    "region": "Asia"
+  },
+  {
+    "id": "ir",
+    "name": "Iran",
+    "region": "Asia"
+  },
+  {
+    "id": "il",
+    "name": "Israel",
+    "region": "Asia"
+  },
+  {
+    "id": "jp",
+    "name": "Japan",
+    "region": "Asia"
+  },
+  {
+    "id": "jo",
+    "name": "Jordan",
+    "region": "Asia"
+  },
+  {
+    "id": "kz",
+    "name": "Kazakhstan",
+    "region": "Asia"
+  },
+  {
+    "id": "my",
+    "name": "Malaysia",
+    "region": "Asia"
+  },
+  {
+    "id": "mn",
+    "name": "Mongolia",
+    "region": "Asia"
+  },
+  {
+    "id": "mm",
+    "name": "Myanmar",
+    "region": "Asia"
+  },
+  {
+    "id": "np",
+    "name": "Nepal",
+    "region": "Asia"
+  },
+  {
+    "id": "pk",
+    "name": "Pakistan",
+    "region": "Asia"
+  },
+  {
+    "id": "sa",
+    "name": "Saudi Arabia",
+    "region": "Asia"
+  },
+  {
+    "id": "sg",
+    "name": "Singapore",
+    "region": "Asia"
+  },
+  {
+    "id": "kr",
+    "name": "South Korea",
+    "region": "Asia"
+  },
+  {
+    "id": "tw",
+    "name": "Taiwan",
+    "region": "Asia"
+  },
+  {
+    "id": "tr",
+    "name": "Turkey",
+    "region": "Asia"
+  },
+  {
+    "id": "ae",
+    "name": "United Arab Emirates",
+    "region": "Asia"
+  },
+  {
+    "id": "vn",
+    "name": "Vietnam",
+    "region": "Asia"
+  },
+  {
+    "id": "at",
+    "name": "Austria",
+    "region": "Europe"
+  },
+  {
+    "id": "by",
+    "name": "Belarus",
+    "region": "Europe"
+  },
+  {
+    "id": "be",
+    "name": "Belgium",
+    "region": "Europe"
+  },
+  {
+    "id": "hr",
+    "name": "Croatia",
+    "region": "Europe"
+  },
+  {
+    "id": "dk",
+    "name": "Denmark",
+    "region": "Europe"
+  },
+  {
+    "id": "fr",
+    "name": "France",
+    "region": "Europe"
+  },
+  {
+    "id": "de",
+    "name": "Germany",
+    "region": "Europe"
+  },
+  {
+    "id": "gr",
+    "name": "Greece",
+    "region": "Europe"
+  },
+  {
+    "id": "hu",
+    "name": "Hungary",
+    "region": "Europe"
+  },
+  {
+    "id": "it",
+    "name": "Italy",
+    "region": "Europe"
+  },
+  {
+    "id": "lt",
+    "name": "Lithuania",
+    "region": "Europe"
+  },
+  {
+    "id": "mt",
+    "name": "Malta",
+    "region": "Europe"
+  },
+  {
+    "id": "nl",
+    "name": "Netherlands",
+    "region": "Europe"
+  },
+  {
+    "id": "no",
+    "name": "Norway",
+    "region": "Europe"
+  },
+  {
+    "id": "pl",
+    "name": "Poland",
+    "region": "Europe"
+  },
+  {
+    "id": "pt",
+    "name": "Portugal",
+    "region": "Europe"
+  },
+  {
+    "id": "ro",
+    "name": "Romania",
+    "region": "Europe"
+  },
+  {
+    "id": "ru",
+    "name": "Russia",
+    "region": "Europe"
+  },
+  {
+    "id": "sk",
+    "name": "Slovakia",
+    "region": "Europe"
+  },
+  {
+    "id": "si",
+    "name": "Slovenia",
+    "region": "Europe"
+  },
+  {
+    "id": "es",
+    "name": "Spain",
+    "region": "Europe"
+  },
+  {
+    "id": "se",
+    "name": "Sweden",
+    "region": "Europe"
+  },
+  {
+    "id": "ch",
+    "name": "Switzerland",
+    "region": "Europe"
+  },
+  {
+    "id": "gb",
+    "name": "United Kingdom",
+    "region": "Europe"
+  },
+  {
+    "id": "au",
+    "name": "Australia",
+    "region": "Oceania"
+  },
+  {
+    "id": "nz",
+    "name": "New Zealand",
+    "region": "Oceania"
+  }
+]

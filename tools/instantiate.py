@@ -159,8 +159,10 @@ def check_adjective(value: str) -> tuple[str | None, str | None]:
 
 def check_code(value: str) -> tuple[str | None, str | None]:
     value = value.strip().upper()
+    if value == "GLOBAL":
+        return value, None
     if not CODE_RE.match(value):
-        return None, "must be a two-letter ISO 3166-1 alpha-2 code, for example MY"
+        return None, "must be a two-letter ISO 3166-1 alpha-2 code, for example MY, or GLOBAL"
     if value.lower() not in ISO_3166_ALPHA2:
         print(
             f"warning: {value!r} is not in the bundled ISO 3166-1 alpha-2 list; "

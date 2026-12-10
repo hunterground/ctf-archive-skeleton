@@ -17,8 +17,8 @@
     },
     "country": {
       "type": "string",
-      "description": "Uppercase ISO 3166-1 alpha-2 code. The feed id and sources/<id>.json filename are this code in lowercase.",
-      "pattern": "^[A-Z]{2}$"
+      "description": "Uppercase ISO 3166-1 alpha-2 code, or GLOBAL for the archive of events that are not organized in one country. The feed id and sources/<id>.json filename are this value in lowercase.",
+      "pattern": "^(?:[A-Z]{2}|GLOBAL)$"
     },
     "events": {
       "type": "array",

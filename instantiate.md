@@ -1,7 +1,7 @@
 # Instantiating a New Archive
 
 This skeleton is the reusable template for a country-level CTF archive. To create a new
-archive (for example `ctf-archive-my` for Malaysia), copy this skeleton, replace the
+archive (for example `ctf-vault/my-malaysia` for Malaysia), copy this skeleton, replace the
 `{{PLACEHOLDER}}` tokens, and push the result to GitHub.
 
 ## 1. Choose your placeholder values
@@ -12,26 +12,29 @@ Decide these up front and keep them consistent everywhere.
 |---|---|---|
 | `{{COUNTRY}}` | Country display name | `Malaysia` |
 | `{{COUNTRY_ADJECTIVE}}` | Adjective form of the country | `Malaysian` |
-| `{{COUNTRY_CODE}}` | ISO 3166-1 alpha-2 code (uppercase) | `MY` |
-| `{{SHORT_NAME}}` | Short repository name | `ctf-archive-my` |
+| `{{COUNTRY_CODE}}` | ISO 3166-1 alpha-2 code (uppercase), or `GLOBAL` | `MY` |
+| `{{SHORT_NAME}}` | Short repository name | `my-malaysia` |
 | `{{BRANCH}}` | Default / deploy branch of this repo | `main` |
 | `{{TRACKER_OWNER}}` | Owner of the Public CTF Tracker repository | `hunterground` |
 | `{{TRACKER_REPOSITORY}}` | Repository name of the Public CTF Tracker | `ctf-archive-tracker` |
 | `{{TRACKER_REPO}}` | Public CTF Tracker repository (`owner/repo`) | `hunterground/ctf-archive-tracker` |
 | `{{TRACKER_BRANCH}}` | Tracker deploy branch | `main` |
 
-> `{{COUNTRY_CODE}}` is the uppercase ISO alpha-2 code. `schemas/competition.schema.json` pins
-> `country` to it, and `index/feed.json` stores the same uppercase value in `country`. The tracker
-> draws a flag only for an uppercase code. The feed `id` and the tracker file `sources/<id>.json`
-> are that code in lowercase (`my` for `MY`). `tools/index.py` and `sync-tracker.yml` lowercase it;
-> do not substitute a lowercase code into `{{COUNTRY_CODE}}`.
+> `{{COUNTRY_CODE}}` is the uppercase ISO alpha-2 code, or `GLOBAL` for events that are not
+> organized in one country. `schemas/competition.schema.json` pins `country` to it, and
+> `index/feed.json` stores the same uppercase value in `country`. The tracker draws a flag only
+> for a two-letter uppercase code. The feed `id` and the tracker file `sources/<id>.json` are
+> that code in lowercase (`my` for `MY`, `global` for `GLOBAL`). `tools/index.py` and
+> `sync-tracker.yml` lowercase it; do not substitute a lowercase code into `{{COUNTRY_CODE}}`.
+> The GitHub repository is `ctf-vault/{code}-{kebab-case name}` (`ctf-vault/my-malaysia`), or
+> `ctf-vault/global` when the name slug equals the code.
 
 ## 2. Copy the skeleton to the new repository
 
 ```bash
-# create the target directory (replace ctf-archive-my with your SHORT_NAME)
-mkdir ctf-archive-my
-cd ctf-archive-my
+# create the target directory (replace my-malaysia with your SHORT_NAME)
+mkdir my-malaysia
+cd my-malaysia
 git init
 
 # copy the skeleton contents (from a checkout of this repo)
@@ -41,7 +44,7 @@ cp -R ../<path-to-skeleton>/. .
 ## 3. Replace the placeholders
 
 Run a single sed pass over every file. Use `|` as the sed delimiter so slashes in values
-(like `hunterground/ctf-archive-id`) need no escaping, and escape the literal braces.
+(like `ctf-vault/my-malaysia`) need no escaping, and escape the literal braces.
 
 ```bash
 find . -type f \
@@ -51,7 +54,7 @@ find . -type f \
     -e 's|{{COUNTRY}}|Malaysia|g' \
     -e 's|{{COUNTRY_ADJECTIVE}}|Malaysian|g' \
     -e 's|{{COUNTRY_CODE}}|MY|g' \
-    -e 's|{{SHORT_NAME}}|ctf-archive-my|g' \
+    -e 's|{{SHORT_NAME}}|my-malaysia|g' \
     -e 's|{{BRANCH}}|main|g' \
     -e 's|{{TRACKER_OWNER}}|hunterground|g' \
     -e 's|{{TRACKER_REPOSITORY}}|ctf-archive-tracker|g' \
