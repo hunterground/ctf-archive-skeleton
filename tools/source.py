@@ -40,14 +40,49 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fetch import (  # noqa: E402
-    FetchError,
-    USER_AGENT,
-    UsageError,
-    lfs_pointer,
-    ssl_context,
+import ssl
+
+USER_AGENT = "hg-ctf-archive-fetch"
+LFS_POINTER_RE = re.compile(
+    rb"\Aversion https://git-lfs\.github\.com/spec/v1\n"
+    rb"oid sha256:([0-9a-f]{64})\n"
+    rb"size ([0-9]+)\n\Z"
 )
+
+
+class UsageError(Exception):
+    """The command line does not match the supported archive or selection rules."""
+
+
+class FetchError(Exception):
+    """An upstream repository or a saved file could not be used."""
+
+
+def lfs_pointer(data: bytes) -> tuple[str, int] | None:
+    match = LFS_POINTER_RE.match(data)
+    if match is None:
+        return None
+    return match.group(1).decode("ascii"), int(match.group(2))
+
+
+def ssl_context() -> ssl.SSLContext:
+    """Return a context that can verify GitHub when the system CA store is empty.
+
+    The python.org macOS installer leaves OpenSSL with no CA file until its
+    certificate command is run. certifi supplies the missing bundle.
+    """
+    context = ssl.create_default_context()
+    if context.cert_store_stats().get("x509_ca", 0):
+        return context
+    try:
+        import certifi
+    except ImportError as exc:
+        raise FetchError(
+            "Python has no CA certificates, so GitHub's certificate cannot be verified. "
+            "Install them with: pip install certifi"
+        ) from exc
+    context.load_verify_locations(certifi.where())
+    return context
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MAX_MIB = 100.0

@@ -46,4 +46,4 @@ Each edition may also carry `rounds`, a tree-derived list of the stages the even
 
 ## Consumers
 
-`tools/fetch.py` reads `index/index.json` to discover competitions and challenges, instead of walking the tree.
+Consumers read `index/index.json` to discover competitions and challenges instead of walking the tree.

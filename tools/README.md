@@ -23,16 +23,6 @@ archived in the tree) and `category_counts` (`{ "web": 5, "pwn": 3 }`), the per-
 whose sum equals `challenge_count`. Each edition may also carry `rounds`; a round includes
 `delivery` when `round.yaml` records `online`, `onsite`, or `hybrid`.
 
-## Fetch challenges
-
-`fetch.py` searches and downloads challenges from a ctf-vault archive. It reads `index/index.json` instead of walking the archive tree. `ID` and `id-indonesia` both mean `ctf-vault/id-indonesia`.
-
-```bash
-python3 tools/fetch.py search --archive ID cars
-python3 tools/fetch.py download challenge --archive id-indonesia CHALLENGE_ID
-python3 tools/fetch.py download competition --archive ID tcp1p-ctf --year 2024
-```
-
 ## Read upstream source material
 
 `source.py` reads files from an upstream repository without cloning it, for importing original challenge material into an `original/` directory.

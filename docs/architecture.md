@@ -23,7 +23,7 @@ To enable this, configure these repository secrets: `TRACKER_APP_ID` and `TRACKE
 
 ## Discovery layer
 
-`index/index.json` is the machine-readable navigation summary of the archive. It maps `Competition → Edition → Division (optional) → Round → Challenge`, and every entity carries its filesystem `path`. Consumers such as `tools/fetch.py` read this single file to locate challenges instead of walking the archive tree. The index is navigation-only; authoritative facts live in the per-entity YAML files.
+`index/index.json` is the machine-readable navigation summary of the archive. It maps `Competition → Edition → Division (optional) → Round → Challenge`, and every entity carries its filesystem `path`. Consumers read this single file to locate challenges instead of walking the archive tree. The index is navigation-only; authoritative facts live in the per-entity YAML files.
 
 ## Entity hierarchy
 

@@ -51,7 +51,6 @@
         "templates/edition.yaml",
         "templates/round.yaml",
         "tools/README.md",
-        "tools/fetch.py",
         "tools/index.py",
         "tools/source.py"
     ]
